@@ -99,6 +99,17 @@
                 <div class="d-flex align-items-center">
                     <a href="#" class="btn btn-link text-dark me-3"><i class="fas fa-search"></i></a>
                     <a href="<?= base_url('login') ?>" class="btn btn-link text-dark me-3 p-0"><i class="far fa-user fa-lg"></i></a>
+                    <a href="<?= base_url('account/wishlist') ?>" class="btn btn-link text-dark me-3 p-0 position-relative">
+                        <i class="far fa-heart fa-lg"></i>
+                        <?php
+                            $wishlistCount = 0;
+                            if (session()->get('isLoggedIn')) {
+                                $wishlistModel = new \App\Models\WishlistModel();
+                                $wishlistCount = $wishlistModel->where('user_id', session()->get('user_id'))->countAllResults();
+                            }
+                        ?>
+                        <span class="badge rounded-pill bg-danger wishlist-badge" style="position: absolute; top: -5px; right: -10px; font-size: 0.65rem; padding: 0.25em 0.5em;"><?= $wishlistCount ?></span>
+                    </a>
                     <a href="<?= base_url('cart') ?>" class="btn btn-link text-dark p-0 position-relative">
                         <i class="fas fa-shopping-cart fa-lg"></i>
                         <?php

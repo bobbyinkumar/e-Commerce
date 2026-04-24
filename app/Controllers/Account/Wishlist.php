@@ -30,10 +30,12 @@ class Wishlist extends BaseController
 
         if ($existing) {
             $wishlistModel->delete($existing['id']);
+            $count = $wishlistModel->where('user_id', $userId)->countAllResults();
             return $this->response->setJSON([
                 'status'  => 'success',
                 'message' => 'Removed from wishlist!',
-                'action'  => 'removed'
+                'action'  => 'removed',
+                'count'   => $count
             ]);
         } else {
             $wishlistModel->insert([
@@ -41,10 +43,12 @@ class Wishlist extends BaseController
                 'product_id' => $productId,
                 'added_at'   => date('Y-m-d H:i:s')
             ]);
+            $count = $wishlistModel->where('user_id', $userId)->countAllResults();
             return $this->response->setJSON([
                 'status'  => 'success',
                 'message' => 'Added to wishlist!',
-                'action'  => 'added'
+                'action'  => 'added',
+                'count'   => $count
             ]);
         }
     }
