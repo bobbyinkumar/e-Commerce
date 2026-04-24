@@ -21,7 +21,7 @@
             <div class="card border-0 shadow-sm bg-primary text-white">
                 <div class="card-body py-3">
                     <div class="small opacity-75">All Orders</div>
-                    <div class="h4 mb-0"><?= count($orders) ?></div>
+                    <div class="h4 mb-0"><?= $total_orders ?></div>
                 </div>
             </div>
         </div>
@@ -29,9 +29,7 @@
             <div class="card border-0 shadow-sm bg-warning text-dark">
                 <div class="card-body py-3">
                     <div class="small opacity-75">Pending Orders</div>
-                    <div class="h4 mb-0">
-                        <?= count(array_filter($orders, fn($o) => $o['status'] === 'pending')) ?>
-                    </div>
+                    <div class="h4 mb-0"><?= $pending_orders ?></div>
                 </div>
             </div>
         </div>
@@ -39,9 +37,7 @@
             <div class="card border-0 shadow-sm bg-info text-white">
                 <div class="card-body py-3">
                     <div class="small opacity-75">Processing</div>
-                    <div class="h4 mb-0">
-                        <?= count(array_filter($orders, fn($o) => $o['status'] === 'processing')) ?>
-                    </div>
+                    <div class="h4 mb-0"><?= $processing_orders ?></div>
                 </div>
             </div>
         </div>
@@ -49,9 +45,7 @@
             <div class="card border-0 shadow-sm bg-success text-white">
                 <div class="card-body py-3">
                     <div class="small opacity-75">Completed</div>
-                    <div class="h4 mb-0">
-                        <?= count(array_filter($orders, fn($o) => $o['status'] === 'completed')) ?>
-                    </div>
+                    <div class="h4 mb-0"><?= $completed_orders ?></div>
                 </div>
             </div>
         </div>
@@ -122,16 +116,10 @@
             </div>
         </div>
         <div class="card-footer bg-white py-3 border-0 d-flex justify-content-between align-items-center">
-            <div class="small text-muted">Showing <?= count($orders) ?> orders</div>
-            <nav aria-label="Page navigation">
-                <ul class="pagination pagination-sm justify-content-end mb-0">
-                    <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
-                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                    <li class="page-item"><a class="page-link" href="#">2</a></li>
-                    <li class="page-item"><a class="page-link" href="#">3</a></li>
-                    <li class="page-item"><a class="page-link" href="#">Next</a></li>
-                </ul>
-            </nav>
+            <div class="small text-muted">Showing <?= count($orders) ?> orders per page</div>
+            <div class="admin-pagination">
+                <?= $pager->links('default', 'bs5') ?>
+            </div>
         </div>
     </div>
 </div>
@@ -140,6 +128,8 @@
     .bg-success-soft { background-color: rgba(28, 200, 138, 0.1) !important; }
     .bg-warning-soft { background-color: rgba(246, 194, 62, 0.1) !important; }
     .bg-danger-soft { background-color: rgba(231, 74, 59, 0.1) !important; }
+    .bg-info-soft { background-color: rgba(54, 185, 204, 0.1) !important; }
+    .bg-secondary-soft { background-color: rgba(133, 135, 150, 0.1) !important; }
     .text-xs { font-size: .75rem; }
 </style>
 

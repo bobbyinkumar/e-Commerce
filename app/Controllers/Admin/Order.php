@@ -12,10 +12,19 @@ class Order extends BaseController
     public function index()
     {
         $orderModel = new OrderModel();
+        
         $data['orders'] = $orderModel->select('orders.*, users.name as customer_name, users.email as customer_email')
                                      ->join('users', 'users.id = orders.user_id', 'left')
                                      ->orderBy('orders.created_at', 'DESC')
-                                     ->findAll();
+                                     ->paginate(10);
+        
+        $data['pager'] = $orderModel->pager;
+        
+        // Summary stats
+        $data['total_orders'] = $orderModel->countAllResults(false);
+        $data['pending_orders'] = $orderModel->where('status', 'pending')->countAllResults(false);
+        $data['processing_orders'] = $orderModel->where('status', 'processing')->countAllResults(false);
+        $data['completed_orders'] = $orderModel->where('status', 'completed')->countAllResults(false);
         
         return view('admin/orders/index', $data);
     }

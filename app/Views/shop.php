@@ -12,17 +12,15 @@
                 <!-- Category Filter -->
                 <div class="mb-4">
                     <h6 class="fw-bold small text-uppercase mb-3">Category</h6>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="cat1" checked>
-                        <label class="form-check-label small" for="cat1">Electronics</label>
-                    </div>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="cat2">
-                        <label class="form-check-label small" for="cat2">Fashion</label>
-                    </div>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="cat3">
-                        <label class="form-check-label small" for="cat3">Home & Kitchen</label>
+                    <div class="list-group list-group-flush border-0">
+                        <a href="<?= base_url('shop') ?>" class="list-group-item list-group-item-action border-0 px-0 py-1 small <?= !$current_category ? 'text-primary fw-bold' : 'text-muted' ?>">
+                            All Categories
+                        </a>
+                        <?php foreach ($categories as $cat): ?>
+                            <a href="<?= base_url('shop?category=' . $cat['slug']) ?>" class="list-group-item list-group-item-action border-0 px-0 py-1 small <?= $current_category === $cat['slug'] ? 'text-primary fw-bold' : 'text-muted' ?>">
+                                <?= esc($cat['name']) ?>
+                            </a>
+                        <?php endforeach; ?>
                     </div>
                 </div>
 
@@ -56,8 +54,8 @@
             <!-- Shop Header -->
             <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
                 <div>
-                    <h4 class="fw-bold mb-0">All Products</h4>
-                    <small class="text-muted">Showing 1-12 of 120 results</small>
+                    <h4 class="fw-bold mb-0"><?= $current_category ? ucfirst($current_category) : 'All Products' ?></h4>
+                    <small class="text-muted">Showing <?= count($products) ?> of <?= $total_count ?> results</small>
                 </div>
                 <div class="d-flex align-items-center">
                     <span class="small text-muted me-2">Sort by:</span>
@@ -72,64 +70,44 @@
 
             <!-- Grid -->
             <div class="row">
-                <!-- Product Card -->
-                <?php for($i=1; $i<=6; $i++): ?>
-                <div class="col-md-4 mb-4">
-                    <div class="card border-0 shadow-sm h-100 product-card">
-                        <div class="position-relative overflow-hidden">
-                            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" class="card-img-top" alt="Product">
-                            <button class="btn btn-white btn-sm position-absolute top-0 end-0 m-3 rounded-circle shadow-sm"><i class="far fa-heart text-danger"></i></button>
-                        </div>
-                        <div class="card-body">
-                            <p class="text-muted small mb-1 text-uppercase">Electronics</p>
-                            <h6 class="card-title fw-bold mb-2">Premium Smart Watch S<?= $i ?></h6>
-                            <div class="mb-2 small text-warning">
-                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
-                                <span class="text-muted ms-1">(120)</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mt-3">
-                                <span class="fw-bold text-primary fs-5">₹4,500</span>
-                                <button class="btn btn-outline-primary btn-sm rounded-pill px-3">Add</button>
-                            </div>
-                        </div>
+                <?php if (empty($products)): ?>
+                    <div class="col-12 text-center py-5">
+                        <div class="h5 text-muted">No products found in this category.</div>
+                        <a href="<?= base_url('shop') ?>" class="btn btn-primary mt-3">Back to All Products</a>
                     </div>
-                </div>
-                <?php endfor; ?>
-                
-                <div class="col-md-4 mb-4">
-                    <div class="card border-0 shadow-sm h-100 product-card">
-                        <div class="position-relative overflow-hidden">
-                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" class="card-img-top" alt="Product">
-                            <span class="badge bg-danger position-absolute top-0 start-0 m-3">Sale</span>
-                        </div>
-                        <div class="card-body">
-                            <p class="text-muted small mb-1 text-uppercase">Electronics</p>
-                            <h6 class="card-title fw-bold mb-2">Noise Cancelling Headphones</h6>
-                            <div class="mb-2 small text-warning">
-                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                <?php else: ?>
+                    <?php foreach ($products as $product): ?>
+                    <div class="col-md-4 mb-4">
+                        <div class="card border-0 shadow-sm h-100 product-card">
+                            <div class="position-relative overflow-hidden">
+                                <?php 
+                                    $image = !empty($product['primary_image']) ? base_url($product['primary_image']) : 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60';
+                                ?>
+                                <img src="<?= $image ?>" class="card-img-top" alt="<?= esc($product['name']) ?>" style="height: 200px; object-fit: cover;">
+                                <button class="btn btn-white btn-sm position-absolute top-0 end-0 m-3 rounded-circle shadow-sm"><i class="far fa-heart text-danger"></i></button>
                             </div>
-                            <div class="d-flex justify-content-between align-items-center mt-3">
-                                <div>
-                                    <span class="fw-bold text-primary fs-5">₹2,500</span>
-                                    <small class="text-muted text-decoration-line-through">₹3,200</small>
+                            <div class="card-body">
+                                <p class="text-muted small mb-1 text-uppercase"><?= esc($product['category_name']) ?></p>
+                                <h6 class="card-title fw-bold mb-2"><?= esc($product['name']) ?></h6>
+                                <div class="mb-2 small text-warning">
+                                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                                    <span class="text-muted ms-1">(<?= rand(10, 500) ?>)</span>
                                 </div>
-                                <button class="btn btn-outline-primary btn-sm rounded-pill px-3">Add</button>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="fw-bold text-primary fs-5">₹<?= number_format($product['price'], 2) ?></span>
+                                    <button class="btn btn-outline-primary btn-sm rounded-pill px-3">Add</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
 
             <!-- Pagination -->
-            <nav class="mt-5">
-                <ul class="pagination justify-content-center">
-                    <li class="page-item disabled"><a class="page-link border-0 shadow-sm mx-1 rounded" href="#">Previous</a></li>
-                    <li class="page-item active"><a class="page-link border-0 shadow-sm mx-1 rounded" href="#">1</a></li>
-                    <li class="page-item"><a class="page-link border-0 shadow-sm mx-1 rounded" href="#">2</a></li>
-                    <li class="page-item"><a class="page-link border-0 shadow-sm mx-1 rounded" href="#">3</a></li>
-                    <li class="page-item"><a class="page-link border-0 shadow-sm mx-1 rounded" href="#">Next</a></li>
-                </ul>
-            </nav>
+            <div class="mt-5 d-flex justify-content-center admin-pagination">
+                <?= $pager->links('default', 'bs5') ?>
+            </div>
         </div>
     </div>
 </div>

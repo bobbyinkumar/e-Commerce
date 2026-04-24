@@ -29,8 +29,8 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Revenue</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">₹4,50,000</div>
-                            <div class="text-xs text-success mt-2"><i class="fas fa-arrow-up"></i> 12% increase</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">₹<?= number_format($total_sales, 2) ?></div>
+                            <div class="text-xs text-muted mt-2">Lifetime sales</div>
                         </div>
                     </div>
                 </div>
@@ -44,8 +44,8 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Avg Order Value</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">₹3,600</div>
-                            <div class="text-xs text-success mt-2"><i class="fas fa-arrow-up"></i> 4% increase</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">₹<?= number_format($avg_order_value, 2) ?></div>
+                            <div class="text-xs text-muted mt-2">Based on <?= $total_orders ?> orders</div>
                         </div>
                     </div>
                 </div>
@@ -59,8 +59,8 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Customers</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">850</div>
-                            <div class="text-xs text-info mt-2">15 New today</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $total_users ?></div>
+                            <div class="text-xs text-info mt-2">Registered accounts</div>
                         </div>
                     </div>
                 </div>
@@ -120,18 +120,30 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>#1025</td>
-                                    <td>John Doe</td>
-                                    <td>₹1,200</td>
-                                    <td><span class="badge bg-success">Paid</span></td>
-                                </tr>
-                                <tr>
-                                    <td>#1024</td>
-                                    <td>Jane Smith</td>
-                                    <td>₹850</td>
-                                    <td><span class="badge bg-warning text-dark">Pending</span></td>
-                                </tr>
+                                <?php if (empty($recent_orders)): ?>
+                                    <tr>
+                                        <td colspan="4" class="text-center py-3 text-muted">No recent orders found.</td>
+                                    </tr>
+                                <?php else: ?>
+                                    <?php foreach ($recent_orders as $order): ?>
+                                        <tr>
+                                            <td>#<?= $order['id'] ?></td>
+                                            <td><?= esc($order['customer_name'] ?? 'Guest') ?></td>
+                                            <td>₹<?= number_format($order['total'], 2) ?></td>
+                                            <td>
+                                                <?php 
+                                                    $statusClass = [
+                                                        'pending'   => 'warning text-dark',
+                                                        'completed' => 'success',
+                                                        'shipped'   => 'info',
+                                                        'cancelled' => 'danger'
+                                                    ][$order['status']] ?? 'secondary';
+                                                ?>
+                                                <span class="badge bg-<?= $statusClass ?>"><?= ucfirst($order['status']) ?></span>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
@@ -181,20 +193,21 @@
                 </div>
                 <div class="card-body p-0">
                     <div class="list-group list-group-flush">
-                        <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-                            <div>
-                                <div class="small font-weight-bold">Smartphone X</div>
-                                <div class="text-xs text-danger">Critically Low</div>
+                        <?php if (empty($low_stock)): ?>
+                            <div class="list-group-item text-center py-3 text-success">
+                                <i class="fas fa-check-circle me-1"></i> All stock levels healthy
                             </div>
-                            <span class="badge bg-danger rounded-pill">2 left</span>
-                        </div>
-                        <div class="list-group-item d-flex justify-content-between align-items-center py-3 text-muted bg-light">
-                            <div>
-                                <div class="small font-weight-bold">Leather Wallet</div>
-                                <div class="text-xs">Out of Stock</div>
-                            </div>
-                            <span class="badge bg-secondary rounded-pill">0</span>
-                        </div>
+                        <?php else: ?>
+                            <?php foreach ($low_stock as $item): ?>
+                                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                    <div>
+                                        <div class="small font-weight-bold"><?= esc($item['name']) ?></div>
+                                        <div class="text-xs text-danger"><?= $item['stock_qty'] <= 0 ? 'Out of Stock' : 'Critically Low' ?></div>
+                                    </div>
+                                    <span class="badge bg-<?= $item['stock_qty'] <= 0 ? 'danger' : 'warning text-dark' ?> rounded-pill"><?= $item['stock_qty'] ?> left</span>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>

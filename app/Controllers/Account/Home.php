@@ -74,7 +74,18 @@ class Home extends BaseController
 
     public function categories(): string
     {
-        return view('categories');
+        $categoryModel = new \App\Models\CategoryModel();
+        $productModel = new \App\Models\ProductModel();
+
+        $categories = $categoryModel->findAll();
+        
+        foreach ($categories as &$category) {
+            $category['product_count'] = $productModel->where('category_id', $category['id'])
+                                                      ->where('status', 'active')
+                                                      ->countAllResults();
+        }
+
+        return view('categories', ['categories' => $categories]);
     }
 
     public function logout()
