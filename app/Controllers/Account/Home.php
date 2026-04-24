@@ -78,11 +78,11 @@ class Home extends BaseController
         $productModel = new \App\Models\ProductModel();
 
         $categories = $categoryModel->findAll();
-        
+
         foreach ($categories as &$category) {
             $category['product_count'] = $productModel->where('category_id', $category['id'])
-                                                      ->where('status', 'active')
-                                                      ->countAllResults();
+                ->where('status', 'active')
+                ->countAllResults();
         }
 
         return view('categories', ['categories' => $categories]);

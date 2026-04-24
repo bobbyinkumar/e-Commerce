@@ -99,9 +99,19 @@
                 <div class="d-flex align-items-center">
                     <a href="#" class="btn btn-link text-dark me-3"><i class="fas fa-search"></i></a>
                     <a href="<?= base_url('login') ?>" class="btn btn-link text-dark me-3 p-0"><i class="far fa-user fa-lg"></i></a>
-                    <a href="#" class="btn btn-link text-dark p-0 position-relative">
+                    <a href="<?= base_url('cart') ?>" class="btn btn-link text-dark p-0 position-relative">
                         <i class="fas fa-shopping-cart fa-lg"></i>
-                        <span class="badge rounded-pill bg-primary cart-badge">3</span>
+                        <?php
+                            $cartCount = 0;
+                            if (session()->get('isLoggedIn')) {
+                                $cartModel = new \App\Models\CartItemModel();
+                                $cartCount = $cartModel->where('user_id', session()->get('user_id'))->countAllResults();
+                            } else {
+                                $guestCart = session()->get('guest_cart') ?? [];
+                                $cartCount = count($guestCart);
+                            }
+                        ?>
+                        <span class="badge rounded-pill bg-primary cart-badge"><?= $cartCount ?></span>
                     </a>
                 </div>
             </div>

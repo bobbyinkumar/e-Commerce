@@ -6,47 +6,58 @@
     <div class="row">
         <!-- Sidebar Filters -->
         <div class="col-lg-3 mb-4">
-            <div class="card border-0 shadow-sm p-4 sticky-top" style="top: 100px;">
-                <h5 class="fw-bold mb-4">Filters</h5>
-                
-                <!-- Category Filter -->
-                <div class="mb-4">
-                    <h6 class="fw-bold small text-uppercase mb-3">Category</h6>
-                    <div class="list-group list-group-flush border-0">
-                        <a href="<?= base_url('shop') ?>" class="list-group-item list-group-item-action border-0 px-0 py-1 small <?= !$current_category ? 'text-primary fw-bold' : 'text-muted' ?>">
-                            All Categories
-                        </a>
-                        <?php foreach ($categories as $cat): ?>
-                            <a href="<?= base_url('shop?category=' . $cat['slug']) ?>" class="list-group-item list-group-item-action border-0 px-0 py-1 small <?= $current_category === $cat['slug'] ? 'text-primary fw-bold' : 'text-muted' ?>">
-                                <?= esc($cat['name']) ?>
+            <form action="<?= base_url('shop') ?>" method="GET" id="filterForm">
+                <!-- Keep Category if selected -->
+                <?php if ($current_category): ?>
+                    <input type="hidden" name="category" value="<?= esc($current_category) ?>">
+                <?php endif; ?>
+
+                <div class="card border-0 shadow-sm p-4 sticky-top" style="top: 100px;">
+                    <h5 class="fw-bold mb-4">Filters</h5>
+                    
+                    <!-- Search Filter -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold small text-uppercase mb-3">Search</h6>
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="search" class="form-control border-0 bg-light" placeholder="Search products..." value="<?= esc($search) ?>">
+                            <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold small text-uppercase mb-3">Category</h6>
+                        <div class="list-group list-group-flush border-0">
+                            <a href="<?= base_url('shop') . '?' . http_build_query(array_merge($_GET, ['category' => ''])) ?>" class="list-group-item list-group-item-action border-0 px-0 py-1 small <?= !$current_category ? 'text-primary fw-bold' : 'text-muted' ?>">
+                                All Categories
                             </a>
-                        <?php endforeach; ?>
+                            <?php foreach ($categories as $cat): ?>
+                                <a href="<?= base_url('shop') . '?' . http_build_query(array_merge($_GET, ['category' => $cat['slug']])) ?>" class="list-group-item list-group-item-action border-0 px-0 py-1 small <?= $current_category === $cat['slug'] ? 'text-primary fw-bold' : 'text-muted' ?>">
+                                    <?= esc($cat['name']) ?>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Price Range -->
-                <div class="mb-4">
-                    <h6 class="fw-bold small text-uppercase mb-3">Price Range</h6>
-                    <input type="range" class="form-range" min="0" max="50000" step="1000" id="priceRange">
-                    <div class="d-flex justify-content-between">
-                        <span class="small text-muted">₹0</span>
-                        <span class="small text-muted">₹50,000+</span>
+                    <!-- Price Range -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold small text-uppercase mb-3">Price Range</h6>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="small text-muted">Min</label>
+                                <input type="number" name="min_price" class="form-control form-control-sm" placeholder="₹0" value="<?= esc($min_price) ?>">
+                            </div>
+                            <div class="col-6">
+                                <label class="small text-muted">Max</label>
+                                <input type="number" name="max_price" class="form-control form-control-sm" placeholder="₹50000" value="<?= esc($max_price) ?>">
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Rating -->
-                <div class="mb-4">
-                    <h6 class="fw-bold small text-uppercase mb-3">Customer Rating</h6>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="rate4">
-                        <label class="form-check-label small text-warning" for="rate4">
-                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i> & up
-                        </label>
-                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Apply Filters</button>
+                    <a href="<?= base_url('shop') ?>" class="btn btn-outline-secondary btn-sm w-100 mt-2">Clear Filters</a>
                 </div>
-
-                <button class="btn btn-primary w-100 mt-3">Apply Filters</button>
-            </div>
+            </form>
         </div>
 
         <!-- Product Grid -->
@@ -59,12 +70,12 @@
                 </div>
                 <div class="d-flex align-items-center">
                     <span class="small text-muted me-2">Sort by:</span>
-                    <select class="form-select form-select-sm border-0 bg-light" style="width: 150px;">
-                        <option>Newest First</option>
-                        <option>Price: Low to High</option>
-                        <option>Price: High to Low</option>
-                        <option>Popularity</option>
+                    <select name="sort" class="form-select form-select-sm border-0 bg-light" style="width: 150px;" onchange="document.getElementById('sortInput').value = this.value; document.getElementById('filterForm').submit();">
+                        <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest First</option>
+                        <option value="price_low" <?= $sort === 'price_low' ? 'selected' : '' ?>>Price: Low to High</option>
+                        <option value="price_high" <?= $sort === 'price_high' ? 'selected' : '' ?>>Price: High to Low</option>
                     </select>
+                    <input type="hidden" name="sort" id="sortInput" form="filterForm" value="<?= esc($sort) ?>">
                 </div>
             </div>
 
@@ -84,7 +95,9 @@
                                     $image = !empty($product['primary_image']) ? base_url($product['primary_image']) : 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60';
                                 ?>
                                 <img src="<?= $image ?>" class="card-img-top" alt="<?= esc($product['name']) ?>" style="height: 200px; object-fit: cover;">
-                                <button class="btn btn-white btn-sm position-absolute top-0 end-0 m-3 rounded-circle shadow-sm"><i class="far fa-heart text-danger"></i></button>
+                                <button class="btn btn-white btn-sm position-absolute top-0 end-0 m-3 rounded-circle shadow-sm btn-wishlist" data-id="<?= $product['id'] ?>">
+                                    <i class="<?= $product['is_wishlisted'] ? 'fas' : 'far' ?> fa-heart text-danger"></i>
+                                </button>
                             </div>
                             <div class="card-body">
                                 <p class="text-muted small mb-1 text-uppercase"><?= esc($product['category_name']) ?></p>
@@ -95,7 +108,7 @@
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center mt-3">
                                     <span class="fw-bold text-primary fs-5">₹<?= number_format($product['price'], 2) ?></span>
-                                    <button class="btn btn-outline-primary btn-sm rounded-pill px-3">Add</button>
+                                    <button class="btn btn-outline-primary btn-sm rounded-pill px-3 btn-add-to-cart" data-id="<?= $product['id'] ?>">Add</button>
                                 </div>
                             </div>
                         </div>
@@ -111,6 +124,101 @@
         </div>
     </div>
 </div>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="liveToast" class="toast align-items-center text-white bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">
+                Product added to cart!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add to Cart
+    document.querySelectorAll('.btn-add-to-cart').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-id');
+            const originalText = this.innerHTML;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+            this.disabled = true;
+
+            fetch('<?= base_url('cart/add') ?>', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: `product_id=${productId}&qty=1`
+            })
+            .then(response => response.json())
+            .then(data => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+                
+                if (data.status === 'success') {
+                    showToast(data.message);
+                    // Update cart count in header if exists
+                    const cartCount = document.querySelector('.cart-badge');
+                    if (cartCount) cartCount.innerText = data.count;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                this.innerHTML = originalText;
+                this.disabled = false;
+            });
+        });
+    });
+
+    // Wishlist Toggle
+    document.querySelectorAll('.btn-wishlist').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-id');
+            const icon = this.querySelector('i');
+            
+            fetch('<?= base_url('wishlist/toggle') ?>', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: `product_id=${productId}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showToast(data.message);
+                    if (data.action === 'added') {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                    } else {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                    }
+                } else {
+                    showToast(data.message, 'bg-danger');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    });
+
+    function showToast(message, bgColor = 'bg-primary') {
+        const toastEl = document.getElementById('liveToast');
+        const toastMsg = document.getElementById('toastMessage');
+        toastEl.classList.remove('bg-primary', 'bg-danger', 'bg-success');
+        toastEl.classList.add(bgColor);
+        toastMsg.innerText = message;
+        const toast = new bootstrap.Toast(toastEl);
+        toast.show();
+    }
+});
+</script>
 
 <style>
     .product-card {
@@ -133,6 +241,9 @@
     .page-item.active .page-link {
         background-color: #4e73df;
         border-color: #4e73df;
+    }
+    .btn-wishlist {
+        z-index: 10;
     }
 </style>
 

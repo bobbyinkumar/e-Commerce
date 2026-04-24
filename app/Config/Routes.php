@@ -13,6 +13,10 @@ $routes->get('/product/(:any)', 'Account\Product::detail/$1');
 $routes->get('/categories', 'Account\Home::categories');
 $routes->get('/about', 'Account\Home::about');
 $routes->get('/cart', 'Account\Cart::index');
+$routes->post('/cart/add', 'Account\Cart::add');
+$routes->post('/cart/remove', 'Account\Cart::remove');
+$routes->post('/cart/clear', 'Account\Cart::clear');
+$routes->post('/wishlist/toggle', 'Account\Wishlist::toggle');
 $routes->get('/checkout', 'Account\Checkout::index');
 
 // Authentication Routes (MUST BE MATCH FOR POST SUPPORT)
