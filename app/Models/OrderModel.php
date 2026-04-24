@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class OrderModel extends Model
+{
+    protected $table            = 'orders';
+    protected $primaryKey       = 'id';
+    protected $useAutoIncrement = true;
+    protected $returnType       = 'array';
+    protected $allowedFields    = [
+        'user_id', 'address_id', 'coupon_id', 'order_number', 
+        'subtotal', 'discount', 'tax', 'shipping', 'total', 
+        'status', 'notes'
+    ];
+
+    protected $useTimestamps = true;
+    protected $createdField  = 'created_at';
+}
