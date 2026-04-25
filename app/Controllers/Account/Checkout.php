@@ -189,10 +189,14 @@ class Checkout extends BaseController
                 ]);
             }
 
-            // 4. Create Order Items
+            // 4. Create Order Items & Deduct Stock
             $orderItemModel = new \App\Models\OrderItemModel();
+            $productModel   = new \App\Models\ProductModel();
+
             foreach ($cartItems as $item) {
                 $price = $item['sale_price'] > 0 ? $item['sale_price'] : $item['price'];
+                
+                // Create Item
                 $orderItemModel->insert([
                     'order_id'     => $orderId,
                     'product_id'   => $item['product_id'],
@@ -201,6 +205,13 @@ class Checkout extends BaseController
                     'unit_price'   => $price,
                     'total_price'  => $price * $item['qty']
                 ]);
+
+                // Deduct Stock
+                $product = $productModel->find($item['product_id']);
+                if ($product) {
+                    $newStock = max(0, $product['stock'] - $item['qty']);
+                    $productModel->update($product['id'], ['stock' => $newStock]);
+                }
             }
 
             // 5. Clear Cart

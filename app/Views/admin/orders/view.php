@@ -10,8 +10,11 @@
     <h3>Order Details: #<?= esc($order['order_number']) ?></h3>
     <div class="btn-group">
         <button class="btn btn-outline-primary btn-sm"><i class="fas fa-print"></i> Print Invoice</button>
-        <?php if ($order['status'] === 'pending'): ?>
-            <button class="btn btn-primary btn-sm"><i class="fas fa-shipping-fast"></i> Process Order</button>
+        <?php if ($order['status'] === 'pending' || $order['status'] === 'paid'): ?>
+            <form action="<?= base_url('admin/orders/update-status/' . $order['id']) ?>" method="POST" class="d-inline">
+                <input type="hidden" name="status" value="processing">
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-shipping-fast"></i> Process Order</button>
+            </form>
         <?php endif; ?>
     </div>
 </div>
