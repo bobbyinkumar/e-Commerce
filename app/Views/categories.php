@@ -12,13 +12,24 @@
     <div class="row">
         <?php foreach ($categories as $category): ?>
             <?php 
-                // Default images if none provided in DB
-                $defaultImage = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80';
-                if (stripos($category['name'], 'electronics') !== false) $defaultImage = 'https://images.unsplash.com/photo-1526733158272-60b4944e8744?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80';
-                if (stripos($category['name'], 'fashion') !== false) $defaultImage = 'https://images.unsplash.com/photo-1445205170230-053b83016050?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80';
-                if (stripos($category['name'], 'home') !== false) $defaultImage = 'https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80';
+                // Enhanced default images for a premium look
+                $name = strtolower($category['name']);
+                $defaultImage = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80'; // Default Product
                 
-                $image = !empty($category['image']) ? base_url('uploads/categories/' . $category['image']) : $defaultImage;
+                if (str_contains($name, 'elect') || str_contains($name, 'gadget')) {
+                    $defaultImage = 'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=800&q=80';
+                } elseif (str_contains($name, 'fash') || str_contains($name, 'cloth')) {
+                    $defaultImage = 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80';
+                } elseif (str_contains($name, 'home') || str_contains($name, 'decor')) {
+                    $defaultImage = 'https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=800&q=80';
+                } elseif (str_contains($name, 'beauty') || str_contains($name, 'care')) {
+                    $defaultImage = 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80';
+                } elseif (str_contains($name, 'kitchen')) {
+                    $defaultImage = 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80';
+                }
+                
+                // If image exists in DB, use it, otherwise use the specific default
+                $image = !empty($category['image']) ? base_url($category['image']) : $defaultImage;
             ?>
             <div class="col-md-4 mb-4">
                 <div class="card border-0 shadow-sm overflow-hidden h-100 category-hover">

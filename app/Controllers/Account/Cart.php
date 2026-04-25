@@ -6,11 +6,14 @@ use App\Controllers\BaseController;
 
 class Cart extends BaseController
 {
-    public function index(): string
+    public function index()
     {
         $userId = session()->get('user_id');
-        $cartItems = [];
+        if (!$userId) {
+            return redirect()->to('login')->with('error', 'Please login to view your cart.');
+        }
 
+        $cartItems = [];
         if ($userId) {
             $cartModel = new \App\Models\CartItemModel();
             $cartItems = $cartModel->select('cart_items.*, products.name, products.price, products.sale_price, products.slug')
@@ -24,6 +27,7 @@ class Cart extends BaseController
                 $image = $imageModel->where('product_id', $item['product_id'])->first();
                 $item['image'] = $image ? $image['image_path'] : 'https://via.placeholder.com/80';
             }
+            unset($item);
         } else {
             // Guest cart from session
             $guestCart = session()->get('guest_cart') ?? [];
@@ -62,19 +66,10 @@ class Cart extends BaseController
         $userId = session()->get('user_id');
 
         if (!$userId) {
-            // Support guest cart via session
-            $cart = session()->get('guest_cart') ?? [];
-            if (isset($cart[$productId])) {
-                $cart[$productId] += $qty;
-            } else {
-                $cart[$productId] = $qty;
-            }
-            session()->set('guest_cart', $cart);
-
             return $this->response->setJSON([
-                'status'  => 'success',
-                'message' => 'Product added to cart!',
-                'count'   => count($cart)
+                'status'  => 'error',
+                'message' => 'Please login to add items to your cart.',
+                'redirect' => base_url('login')
             ]);
         }
 
@@ -158,5 +153,38 @@ class Cart extends BaseController
             'message' => 'Cart cleared successfully',
             'count'   => 0
         ]);
+    }
+
+    public function update()
+    {
+        if (!$this->request->isAJAX()) {
+            return redirect()->to('cart');
+        }
+
+        $userId = session()->get('user_id');
+        if (!$userId) {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Login required']);
+        }
+
+        $productId = $this->request->getPost('product_id');
+        $qty = (int) $this->request->getPost('qty');
+
+        if ($qty < 1) {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Minimum quantity is 1']);
+        }
+
+        $cartModel = new \App\Models\CartItemModel();
+        
+        // Find the record first to be safe
+        $item = $cartModel->where('user_id', $userId)->where('product_id', $productId)->first();
+        
+        if ($item) {
+            $updated = $cartModel->update($item['id'], ['qty' => $qty]);
+            if ($updated) {
+                return $this->response->setJSON(['status' => 'success']);
+            }
+        }
+
+        return $this->response->setJSON(['status' => 'error', 'message' => 'Failed to update quantity']);
     }
 }

@@ -13,7 +13,8 @@ class ProductModel extends Model
     protected $protectFields    = true;
     protected $allowedFields    = [
         'category_id', 'name', 'slug', 'description', 
-        'price', 'sale_price', 'stock_qty', 'sku', 'status'
+        'price', 'sale_price', 'stock_qty', 'sku', 'status',
+        'rating', 'review_count'
     ];
 
     protected $useTimestamps = true;

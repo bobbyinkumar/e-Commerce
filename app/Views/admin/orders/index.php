@@ -95,14 +95,18 @@
                                     <td>₹<?= number_format($order['total'], 2) ?></td>
                                     <td class="text-center">
                                         <?php 
+                                            $status = trim(strtolower($order['status'] ?? ''));
+                                            if (empty($status)) $status = 'pending';
+                                            
                                             $badgeClass = 'secondary';
-                                            if ($order['status'] === 'pending') $badgeClass = 'warning';
-                                            if ($order['status'] === 'completed') $badgeClass = 'success';
-                                            if ($order['status'] === 'cancelled') $badgeClass = 'danger';
-                                            if ($order['status'] === 'processing') $badgeClass = 'info';
+                                            if ($status === 'pending') $badgeClass = 'warning';
+                                            if ($status === 'completed' || $status === 'delivered') $badgeClass = 'success';
+                                            if ($status === 'cancelled' || $status === 'failed') $badgeClass = 'danger';
+                                            if ($status === 'processing' || $status === 'shipped') $badgeClass = 'info';
+                                            if ($status === 'paid') $badgeClass = 'success';
                                         ?>
                                         <span class="badge bg-<?= $badgeClass ?>-soft text-<?= $badgeClass ?> px-3">
-                                            <?= ucfirst($order['status']) ?>
+                                            <?= ucfirst($status) ?>
                                         </span>
                                     </td>
                                     <td class="text-center">

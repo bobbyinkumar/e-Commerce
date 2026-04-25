@@ -10,14 +10,18 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'Account\Home::index');
 $routes->get('/shop', 'Account\Product::index');
 $routes->get('/product/(:any)', 'Account\Product::detail/$1');
+$routes->post('/product/review/submit', 'Account\Product::submitReview');
 $routes->get('/categories', 'Account\Home::categories');
 $routes->get('/about', 'Account\Home::about');
 $routes->get('/cart', 'Account\Cart::index');
 $routes->post('/cart/add', 'Account\Cart::add');
 $routes->post('/cart/remove', 'Account\Cart::remove');
 $routes->post('/cart/clear', 'Account\Cart::clear');
+$routes->post('/cart/update', 'Account\Cart::update');
 $routes->post('/wishlist/toggle', 'Account\Wishlist::toggle');
 $routes->get('/checkout', 'Account\Checkout::index');
+$routes->post('/checkout/process', 'Account\Checkout::process');
+$routes->get('/checkout/success/(:any)', 'Account\Checkout::success/$1');
 
 // Authentication Routes (MUST BE MATCH FOR POST SUPPORT)
 $routes->match(['get', 'post'], '/register', 'Account\Home::register');
@@ -28,8 +32,21 @@ $routes->get('/logout', 'Account\Home::logout');
 $routes->group('account', function ($routes) {
     $routes->get('/', 'Account\Order::dashboard');
     $routes->get('orders', 'Account\Order::index');
+    $routes->get('orders/view/(:num)', 'Account\Order::view/$1');
+    $routes->get('orders/invoice/(:num)', 'Account\Order::invoice/$1');
+    $routes->get('wallet', 'Account\Wallet::index');
+    $routes->post('wallet/add', 'Account\Wallet::addMoney');
     $routes->get('settings', 'Account\Order::settings');
     $routes->get('wishlist', 'Account\Order::wishlist');
+    $routes->post('update-profile', 'Account\Order::updateProfile');
+    $routes->post('update-password', 'Account\Order::updatePassword');
+    
+    // Address Management
+    $routes->get('address/create', 'Account\Order::addressCreate');
+    $routes->post('address/store', 'Account\Order::addressStore');
+    $routes->get('address/edit/(:num)', 'Account\Order::addressEdit/$1');
+    $routes->post('address/update/(:num)', 'Account\Order::addressUpdate/$1');
+    $routes->get('address/delete/(:num)', 'Account\Order::addressDelete/$1');
 });
 
 // Admin Routes (Admin Namespace)

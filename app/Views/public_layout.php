@@ -74,6 +74,10 @@
             background-color: #4e73df;
             border-color: #4e73df;
         }
+
+        .no-caret::after {
+            display: none !important;
+        }
     </style>
 </head>
 
@@ -98,7 +102,26 @@
 
                 <div class="d-flex align-items-center">
                     <a href="#" class="btn btn-link text-dark me-3"><i class="fas fa-search"></i></a>
-                    <a href="<?= base_url('login') ?>" class="btn btn-link text-dark me-3 p-0"><i class="far fa-user fa-lg"></i></a>
+                    <?php if (session()->get('isLoggedIn')): ?>
+                        <div class="dropdown me-3">
+                            <a href="#" class="btn btn-link text-dark p-0 dropdown-toggle no-caret" data-bs-toggle="dropdown">
+                                <i class="far fa-user fa-lg"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3">
+                                <li class="px-3 py-2 border-bottom">
+                                    <p class="mb-0 small text-muted">Welcome,</p>
+                                    <p class="mb-0 fw-bold"><?= session()->get('user_name') ?></p>
+                                </li>
+                                <li><a class="dropdown-item py-2" href="<?= base_url('account') ?>"><i class="fas fa-user-circle me-2"></i> My Profile</a></li>
+                                <li><a class="dropdown-item py-2" href="<?= base_url('account/orders') ?>"><i class="fas fa-box me-2"></i> My Orders</a></li>
+                                <li><a class="dropdown-item py-2" href="<?= base_url('account/wishlist') ?>"><i class="fas fa-heart me-2"></i> Wishlist</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item py-2 text-danger" href="<?= base_url('logout') ?>"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    <?php else: ?>
+                        <a href="<?= base_url('login') ?>" class="btn btn-link text-dark me-3 p-0"><i class="far fa-user fa-lg"></i></a>
+                    <?php endif; ?>
                     <a href="<?= base_url('account/wishlist') ?>" class="btn btn-link text-dark me-3 p-0 position-relative">
                         <i class="far fa-heart fa-lg"></i>
                         <?php
@@ -179,8 +202,34 @@
         </div>
     </footer>
 
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <span id="toast-message"></span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function showToast(message, type = 'success') {
+            const toastEl = document.getElementById('liveToast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastEl.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'bg-info');
+            toastEl.classList.add('bg-' + type);
+            toastMessage.innerText = message;
+            
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    </script>
 </body>
 
 </html>

@@ -53,21 +53,21 @@
                     <tfoot class="bg-light">
                         <tr>
                             <td colspan="3" class="text-end">Subtotal</td>
-                            <td class="text-end font-weight-bold">₹<?= number_format($order['subtotal'], 2) ?></td>
+                            <td class="text-end font-weight-bold">₹<?= number_format($order['subtotal'] ?? 0, 2) ?></td>
                         </tr>
-                        <?php if ($order['discount'] > 0): ?>
+                        <?php if (($order['discount'] ?? 0) > 0): ?>
                             <tr>
                                 <td colspan="3" class="text-end text-success">Discount</td>
-                                <td class="text-end font-weight-bold text-success">-₹<?= number_format($order['discount'], 2) ?></td>
+                                <td class="text-end font-weight-bold text-success">-₹<?= number_format($order['discount'] ?? 0, 2) ?></td>
                             </tr>
                         <?php endif; ?>
                         <tr>
                             <td colspan="3" class="text-end">Shipping</td>
-                            <td class="text-end font-weight-bold">₹<?= number_format($order['shipping'], 2) ?></td>
+                            <td class="text-end font-weight-bold">₹<?= number_format($order['shipping'] ?? 0, 2) ?></td>
                         </tr>
                         <tr class="h5">
                             <td colspan="3" class="text-end">Grand Total</td>
-                            <td class="text-end font-weight-bold text-primary">₹<?= number_format($order['total'], 2) ?></td>
+                            <td class="text-end font-weight-bold text-primary">₹<?= number_format($order['total'] ?? 0, 2) ?></td>
                         </tr>
                     </tfoot>
                 </table>
@@ -92,7 +92,7 @@
                 <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                     <i class="fas fa-user fa-2x text-secondary"></i>
                 </div>
-                <h5 class="mb-0"><?= esc($order['customer_name'] ?? 'Guest') ?></h5>
+                <h5 class="mb-0"><?= esc($order['customer_name'] ?? 'User #'.$order['user_id']) ?></h5>
                 <p class="text-muted small">Email: <?= esc($order['customer_email'] ?? 'N/A') ?></p>
                 <div class="text-start mt-3 border-top pt-3">
                     <p class="mb-0 small"><strong>Phone:</strong> <?= esc($order['customer_phone'] ?? 'N/A') ?></p>
@@ -104,14 +104,14 @@
         <div class="card shadow-sm mb-4 border-left-info">
             <div class="card-header bg-white font-weight-bold">Shipping Address</div>
             <div class="card-body">
-                <?php if ($address): ?>
-                    <p class="mb-1 font-weight-bold"><?= esc($address['name']) ?></p>
-                    <p class="mb-1 small"><?= esc($address['line1']) ?></p>
-                    <?php if ($address['line2']): ?>
+                <?php if (!empty($address)): ?>
+                    <p class="mb-1 font-weight-bold"><?= esc($address['name'] ?? 'N/A') ?></p>
+                    <p class="mb-1 small"><?= esc($address['line1'] ?? 'N/A') ?></p>
+                    <?php if (!empty($address['line2'])): ?>
                         <p class="mb-1 small"><?= esc($address['line2']) ?></p>
                     <?php endif; ?>
-                    <p class="mb-1 small"><?= esc($address['city']) ?>, <?= esc($address['state']) ?> <?= esc($address['postal_code']) ?></p>
-                    <p class="mb-0 small"><?= esc($address['country']) ?></p>
+                    <p class="mb-1 small"><?= esc($address['city'] ?? '') ?>, <?= esc($address['state'] ?? '') ?> <?= esc($address['postal_code'] ?? '') ?></p>
+                    <p class="mb-0 small"><?= esc($address['country'] ?? '') ?></p>
                 <?php else: ?>
                     <p class="text-muted">No address details found.</p>
                 <?php endif; ?>
@@ -124,15 +124,24 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="small">Current Status:</span>
-                    <span class="badge bg-primary"><?= ucfirst($order['status']) ?></span>
+                    <?php 
+                        $status = strtolower($order['status'] ?? 'pending');
+                        $badgeClass = 'secondary';
+                        if ($status === 'pending') $badgeClass = 'warning text-dark';
+                        if ($status === 'paid' || $status === 'completed' || $status === 'delivered') $badgeClass = 'success';
+                        if ($status === 'processing' || $status === 'shipped') $badgeClass = 'info';
+                        if ($status === 'cancelled' || $status === 'failed') $badgeClass = 'danger';
+                    ?>
+                    <span class="badge bg-<?= $badgeClass ?>"><?= ucfirst($status) ?></span>
                 </div>
                 <form action="<?= base_url('admin/orders/update-status/' . $order['id']) ?>" method="POST">
                     <select name="status" class="form-select form-select-sm mb-2">
-                        <option value="pending" <?= $order['status'] === 'pending' ? 'selected' : '' ?>>Pending</option>
-                        <option value="processing" <?= $order['status'] === 'processing' ? 'selected' : '' ?>>Processing</option>
-                        <option value="shipped" <?= $order['status'] === 'shipped' ? 'selected' : '' ?>>Shipped</option>
-                        <option value="completed" <?= $order['status'] === 'completed' ? 'selected' : '' ?>>Completed</option>
-                        <option value="cancelled" <?= $order['status'] === 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
+                        <option value="pending" <?= $status === 'pending' ? 'selected' : '' ?>>Pending</option>
+                        <option value="paid" <?= $status === 'paid' ? 'selected' : '' ?>>Paid</option>
+                        <option value="processing" <?= $status === 'processing' ? 'selected' : '' ?>>Processing</option>
+                        <option value="shipped" <?= $status === 'shipped' ? 'selected' : '' ?>>Shipped</option>
+                        <option value="completed" <?= $status === 'completed' ? 'selected' : '' ?>>Completed</option>
+                        <option value="cancelled" <?= $status === 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
                     </select>
                     <button type="submit" class="btn btn-sm btn-primary w-100">Update Status</button>
                 </form>

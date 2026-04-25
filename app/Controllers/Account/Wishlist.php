@@ -17,7 +17,8 @@ class Wishlist extends BaseController
         if (!$userId) {
             return $this->response->setJSON([
                 'status'  => 'error',
-                'message' => 'Please login to add to wishlist.'
+                'message' => 'Please login to manage your wishlist.',
+                'redirect' => base_url('login')
             ]);
         }
 

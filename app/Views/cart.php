@@ -136,6 +136,63 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Quantity Update
+    document.querySelectorAll('.update-qty').forEach(button => {
+        button.addEventListener('click', function() {
+            const action = this.getAttribute('data-action');
+            const row = this.closest('tr');
+            const productId = row.getAttribute('data-product-id');
+            const qtyInput = row.querySelector('.qty-input');
+            let qty = parseInt(qtyInput.value);
+
+            if (action === 'plus') {
+                qty++;
+            } else if (action === 'minus' && qty > 1) {
+                qty--;
+            } else {
+                return;
+            }
+
+            // Show loading state
+            const oldQty = qtyInput.getAttribute('value');
+            qtyInput.value = '...';
+            
+            fetch('<?= base_url('cart/update') ?>', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'product_id=' + productId + '&qty=' + qty
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    qtyInput.value = qty;
+                    qtyInput.setAttribute('value', qty); // Update initial value
+                    updateRowTotal(row, qty);
+                    updateTotals();
+                    showToast('Quantity updated!', 'info');
+                } else {
+                    qtyInput.value = oldQty; // reset
+                    showToast(data.message || 'Failed to update quantity', 'danger');
+                }
+            })
+            .catch(error => {
+                qtyInput.value = oldQty;
+                showToast('Something went wrong. Please try again.', 'danger');
+            });
+        });
+    });
+
+    function updateRowTotal(row, qty) {
+        const priceText = row.children[1].innerText.replace('₹', '').replace(/,/g, '');
+        const price = parseFloat(priceText);
+        const itemTotalEl = row.querySelector('.item-total');
+        const newTotal = price * qty;
+        itemTotalEl.innerText = '₹' + newTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+
     // Remove Item
     document.querySelectorAll('.remove-item').forEach(button => {
         button.addEventListener('click', function() {
@@ -154,12 +211,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 .then(response => response.json())
                 .then(data => {
                     if (data.status === 'success') {
-                        row.remove();
-                        updateTotals();
-                        updateCartBadge(data.count);
-                        if (data.count === 0) {
-                            location.reload(); // Simplest way to show empty state
-                        }
+                        row.style.opacity = '0';
+                        setTimeout(() => {
+                            row.remove();
+                            updateTotals();
+                            updateCartBadge(data.count);
+                            showToast('Item removed from cart', 'warning');
+                            if (data.count === 0) location.reload();
+                        }, 300);
                     }
                 });
             }
@@ -173,14 +232,13 @@ document.addEventListener('DOMContentLoaded', function() {
             if (confirm('Are you sure you want to clear your entire cart?')) {
                 fetch('<?= base_url('cart/clear') ?>', {
                     method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 })
                 .then(response => response.json())
                 .then(data => {
                     if (data.status === 'success') {
-                        location.reload();
+                        showToast('Cart cleared!', 'warning');
+                        setTimeout(() => location.reload(), 500);
                     }
                 });
             }
@@ -189,10 +247,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function updateTotals() {
         let subtotal = 0;
-        document.querySelectorAll('#cart-table-body tr').forEach(row => {
+        const rows = document.querySelectorAll('#cart-table-body tr');
+        
+        rows.forEach(row => {
             const priceText = row.children[1].innerText.replace('₹', '').replace(',', '');
             const qty = row.querySelector('.qty-input').value;
-            subtotal += parseFloat(priceText) * parseInt(qty);
+            if (qty !== '...') {
+                subtotal += parseFloat(priceText) * parseInt(qty);
+            }
         });
 
         const tax = subtotal * 0.18;
@@ -208,10 +270,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateCartBadge(count) {
-        const badge = document.querySelector('.cart-badge'); // Assuming this class exists from previous tasks
-        if (badge) {
-            badge.innerText = count;
-        }
+        const badge = document.querySelector('.cart-badge');
+        if (badge) badge.innerText = count;
     }
 });
 </script>

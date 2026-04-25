@@ -103,8 +103,17 @@
                                 <p class="text-muted small mb-1 text-uppercase"><?= esc($product['category_name']) ?></p>
                                 <h6 class="card-title fw-bold mb-2"><?= esc($product['name']) ?></h6>
                                 <div class="mb-2 small text-warning">
-                                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
-                                    <span class="text-muted ms-1">(<?= rand(10, 500) ?>)</span>
+                                    <?php 
+                                        $rating = $product['rating'] ?? 0;
+                                        $fullStars = floor($rating);
+                                        $halfStar = ($rating - $fullStars) >= 0.5 ? 1 : 0;
+                                        $emptyStars = 5 - $fullStars - $halfStar;
+                                        
+                                        for ($i = 0; $i < $fullStars; $i++) echo '<i class="fas fa-star"></i>';
+                                        if ($halfStar) echo '<i class="fas fa-star-half-alt"></i>';
+                                        for ($i = 0; $i < $emptyStars; $i++) echo '<i class="far fa-star"></i>';
+                                    ?>
+                                    <span class="text-muted ms-1">(<?= $product['review_count'] ?? 0 ?>)</span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center mt-3">
                                     <span class="fw-bold text-primary fs-5">₹<?= number_format($product['price'], 2) ?></span>
@@ -161,10 +170,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.disabled = false;
                 
                 if (data.status === 'success') {
-                    showToast(data.message);
+                    showToast(data.message, 'bg-success');
                     // Update cart count in header if exists
                     const cartCount = document.querySelector('.cart-badge');
                     if (cartCount) cartCount.innerText = data.count;
+                } else {
+                    showToast(data.message, 'bg-danger');
+                    if (data.redirect) {
+                        setTimeout(() => {
+                            window.location.href = data.redirect;
+                        }, 1500);
+                    }
                 }
             })
             .catch(error => {
@@ -192,16 +208,21 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(response => response.json())
             .then(data => {
                 if (data.status === 'success') {
-                    showToast(data.message);
+                    showToast(data.message, 'bg-success');
                     if (data.action === 'added') {
-                        icon.classList.remove('far');
-                        icon.classList.add('fas');
+                        icon.classList.replace('far', 'fas');
                     } else {
-                        icon.classList.remove('fas');
-                        icon.classList.add('far');
+                        icon.classList.replace('fas', 'far');
                     }
+                    const badge = document.querySelector('.wishlist-badge');
+                    if (badge) badge.innerText = data.count;
                 } else {
                     showToast(data.message, 'bg-danger');
+                    if (data.redirect) {
+                        setTimeout(() => {
+                            window.location.href = data.redirect;
+                        }, 1500);
+                    }
                 }
             })
             .catch(error => console.error('Error:', error));

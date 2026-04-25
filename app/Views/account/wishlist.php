@@ -73,6 +73,9 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.add-to-cart-from-wishlist').forEach(button => {
         button.addEventListener('click', function() {
             const productId = this.getAttribute('data-product-id');
+            const originalText = this.innerHTML;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Adding...';
+            this.disabled = true;
             
             fetch('<?= base_url('cart/add') ?>', {
                 method: 'POST',
@@ -84,10 +87,20 @@ document.addEventListener('DOMContentLoaded', function() {
             })
             .then(response => response.json())
             .then(data => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+                
                 if (data.status === 'success') {
-                    alert('Added to cart!');
+                    showToast('Item added to cart successfully!', 'success');
                     updateCartBadge(data.count);
+                } else {
+                    showToast(data.message || 'Failed to add item to cart.', 'danger');
                 }
+            })
+            .catch(error => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+                showToast('Something went wrong. Please try again.', 'danger');
             });
         });
     });

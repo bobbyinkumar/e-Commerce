@@ -21,55 +21,64 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php for($i=1; $i<=5; $i++): ?>
-                    <tr>
-                        <td class="ps-4 py-4 fw-bold text-dark">#ORD-102<?= $i ?></td>
-                        <td>Apr 20, 2026</td>
-                        <td class="text-center">
-                            <span class="badge bg-success-soft text-success px-3 py-2 fw-normal rounded-pill">Delivered</span>
-                        </td>
-                        <td class="fw-bold">₹2,500</td>
-                        <td class="text-center pe-4">
-                            <div class="btn-group shadow-sm rounded">
-                                <button class="btn btn-sm btn-white border px-3">Details</button>
-                                <button class="btn btn-sm btn-outline-primary border px-3"><i class="fas fa-file-invoice"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                    <?php endfor; ?>
-                    <tr>
-                        <td class="ps-4 py-4 fw-bold text-dark">#ORD-1019</td>
-                        <td>Apr 15, 2026</td>
-                        <td class="text-center">
-                            <span class="badge bg-danger-soft text-danger px-3 py-2 fw-normal rounded-pill">Cancelled</span>
-                        </td>
-                        <td class="fw-bold">₹1,800</td>
-                        <td class="text-center pe-4">
-                            <button class="btn btn-sm btn-white border px-3">Details</button>
-                        </td>
-                    </tr>
+                    <?php if (empty($orders)): ?>
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="mb-3 text-muted opacity-25">
+                                    <i class="fas fa-box-open fa-4x"></i>
+                                </div>
+                                <h5 class="fw-bold">No orders found</h5>
+                                <p class="text-muted small">You haven't placed any orders yet.</p>
+                                <a href="<?= base_url('shop') ?>" class="btn btn-primary rounded-pill px-4">Shop Now</a>
+                            </td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($orders as $order): ?>
+                        <tr>
+                            <td class="ps-4 py-4 fw-bold text-primary"><?= $order['order_number'] ?></td>
+                            <td class="small"><?= date('M d, Y', strtotime($order['created_at'])) ?></td>
+                            <td class="text-center">
+                                <?php 
+                                    $statusClass = 'bg-secondary';
+                                    if ($order['status'] == 'completed' || $order['status'] == 'paid' || $order['status'] == 'delivered') $statusClass = 'bg-success';
+                                    elseif ($order['status'] == 'pending') $statusClass = 'bg-warning';
+                                    elseif ($order['status'] == 'processing' || $order['status'] == 'shipped') $statusClass = 'bg-info';
+                                    elseif ($order['status'] == 'cancelled') $statusClass = 'bg-danger';
+                                ?>
+                                <span class="badge <?= $statusClass ?>-soft text-<?= str_replace('bg-', '', $statusClass) ?> px-3 py-2 fw-normal rounded-pill text-capitalize">
+                                    <?= $order['status'] ?>
+                                </span>
+                            </td>
+                            <td class="fw-bold small">₹<?= number_format($order['total'], 2) ?></td>
+                            <td class="text-center pe-4">
+                                <div class="btn-group shadow-sm rounded-pill overflow-hidden">
+                                    <a href="<?= base_url('account/orders/view/' . $order['id']) ?>" class="btn btn-sm btn-white border px-3">Details</a>
+                                    <a href="<?= base_url('account/orders/invoice/' . $order['id']) ?>" class="btn btn-sm btn-outline-primary border px-3"><i class="fas fa-file-invoice"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 
+<?php if (!empty($pager)): ?>
 <div class="mt-4 d-flex justify-content-center">
-    <nav>
-        <ul class="pagination pagination-sm mb-0">
-            <li class="page-item disabled"><a class="page-link border-0 shadow-sm mx-1 rounded" href="#">Previous</a></li>
-            <li class="page-item active"><a class="page-link border-0 shadow-sm mx-1 rounded" href="#">1</a></li>
-            <li class="page-item"><a class="page-link border-0 shadow-sm mx-1 rounded" href="#">2</a></li>
-            <li class="page-item"><a class="page-link border-0 shadow-sm mx-1 rounded" href="#">Next</a></li>
-        </ul>
-    </nav>
+    <?= $pager->links('orders', 'bs5') ?>
 </div>
+<?php endif; ?>
 
 <style>
-    .btn-white { background: white; color: #555; }
+    .btn-white { background: white; color: #555; border-color: #eee !important; }
     .btn-white:hover { background: #f8f9fc; color: #4e73df; }
     .bg-success-soft { background-color: rgba(28, 200, 138, 0.1); }
     .bg-danger-soft { background-color: rgba(231, 74, 59, 0.1); }
+    .bg-warning-soft { background-color: rgba(246, 194, 62, 0.1); }
+    .bg-info-soft { background-color: rgba(54, 185, 204, 0.1); }
+    .bg-secondary-soft { background-color: rgba(133, 135, 150, 0.1); }
 </style>
 
 <?= $this->endSection() ?>

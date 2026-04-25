@@ -81,8 +81,101 @@ class Product extends BaseController
         return view('shop', $data);
     }
 
-    public function detail($slug = null): string
+    public function detail($slug = null)
     {
-        return view('product_detail');
+        $productModel = new \App\Models\ProductModel();
+        $imageModel = new \App\Models\ProductImageModel();
+        $reviewModel = new \App\Models\ReviewModel();
+
+        $product = $productModel->select('products.*, categories.name as category_name')
+                                ->join('categories', 'categories.id = products.category_id', 'left')
+                                ->where('products.slug', $slug)
+                                ->first();
+
+        if (!$product) {
+            return redirect()->to('shop')->with('error', 'Product not found.');
+        }
+
+        $userId = session()->get('user_id');
+        if ($userId) {
+            $wishlistModel = new \App\Models\WishlistModel();
+            $product['is_wishlisted'] = $wishlistModel->where('user_id', $userId)->where('product_id', $product['id'])->countAllResults() > 0;
+        } else {
+            $product['is_wishlisted'] = false;
+        }
+
+        $data = [
+            'product' => $product,
+            'images'  => $imageModel->where('product_id', $product['id'])->findAll(),
+            'reviews' => $reviewModel->select('reviews.*, users.name as user_name')
+                                     ->join('users', 'users.id = reviews.user_id')
+                                     ->where('product_id', $product['id'])
+                                     ->where('is_approved', 1)
+                                     ->orderBy('created_at', 'DESC')
+                                     ->findAll()
+        ];
+
+        return view('product_detail', $data);
+    }
+
+    public function submitReview()
+    {
+        if (!$this->request->isAJAX()) return redirect()->back();
+
+        $userId = session()->get('user_id');
+        if (!$userId) {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Please login to submit a review.']);
+        }
+
+        $productId = $this->request->getPost('product_id');
+        $rating = $this->request->getPost('rating');
+        $comment = $this->request->getPost('comment');
+
+        if (!$rating || $rating < 1 || $rating > 5) {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Please select a valid rating.']);
+        }
+
+        $reviewModel = new \App\Models\ReviewModel();
+        
+        // Check if user already reviewed this product
+        $existingReview = $reviewModel->where('user_id', $userId)->where('product_id', $productId)->first();
+        
+        $data = [
+            'user_id'     => $userId,
+            'product_id'  => $productId,
+            'rating'      => $rating,
+            'comment'     => $comment,
+            'is_approved' => 1 // Auto-approve for demo, usually needs admin approval
+        ];
+
+        if ($existingReview) {
+            $reviewModel->update($existingReview['id'], $data);
+        } else {
+            $reviewModel->insert($data);
+        }
+
+        // Recalculate Product Rating
+        $this->recalculateProductRating($productId);
+
+        return $this->response->setJSON(['status' => 'success', 'message' => 'Thank you! Your review has been posted.']);
+    }
+
+    private function recalculateProductRating($productId)
+    {
+        $reviewModel = new \App\Models\ReviewModel();
+        $productModel = new \App\Models\ProductModel();
+
+        $stats = $reviewModel->selectAvg('rating', 'avg_rating')
+                             ->selectCount('id', 'total_reviews')
+                             ->where('product_id', $productId)
+                             ->where('is_approved', 1)
+                             ->first();
+
+        if ($stats) {
+            $productModel->update($productId, [
+                'rating'       => $stats['avg_rating'] ?? 0,
+                'review_count' => $stats['total_reviews'] ?? 0
+            ]);
+        }
     }
 }

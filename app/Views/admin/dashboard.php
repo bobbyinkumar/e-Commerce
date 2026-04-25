@@ -74,13 +74,18 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Avg Store Rating</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">4.8 / 5.0</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $avg_rating ?> / 5.0</div>
                             <div class="text-warning mt-1">
-                                <i class="fas fa-star small"></i>
-                                <i class="fas fa-star small"></i>
-                                <i class="fas fa-star small"></i>
-                                <i class="fas fa-star small"></i>
-                                <i class="fas fa-star-half-alt small"></i>
+                                <?php 
+                                    $fullStars = floor($avg_rating);
+                                    $hasHalf = ($avg_rating - $fullStars) >= 0.5;
+                                    for($i=1; $i<=5; $i++): 
+                                        if($i <= $fullStars): echo '<i class="fas fa-star small"></i>';
+                                        elseif($i == $fullStars + 1 && $hasHalf): echo '<i class="fas fa-star-half-alt small"></i>';
+                                        else: echo '<i class="far fa-star small text-muted"></i>';
+                                        endif;
+                                    endfor;
+                                ?>
                             </div>
                         </div>
                     </div>
@@ -132,14 +137,19 @@
                                             <td>₹<?= number_format($order['total'], 2) ?></td>
                                             <td>
                                                 <?php 
+                                                    $status = strtolower($order['status'] ?? 'pending');
                                                     $statusClass = [
-                                                        'pending'   => 'warning text-dark',
-                                                        'completed' => 'success',
-                                                        'shipped'   => 'info',
-                                                        'cancelled' => 'danger'
-                                                    ][$order['status']] ?? 'secondary';
+                                                        'pending'    => 'warning text-dark',
+                                                        'processing' => 'info',
+                                                        'shipped'    => 'info',
+                                                        'paid'       => 'success',
+                                                        'completed'  => 'success',
+                                                        'delivered'  => 'success',
+                                                        'cancelled'  => 'danger',
+                                                        'failed'     => 'danger'
+                                                    ][$status] ?? 'secondary';
                                                 ?>
-                                                <span class="badge bg-<?= $statusClass ?>"><?= ucfirst($order['status']) ?></span>
+                                                <span class="badge bg-<?= $statusClass ?>"><?= ucfirst($status) ?></span>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
@@ -156,30 +166,27 @@
                     <h6 class="m-0 font-weight-bold text-primary">Recent Customer Reviews</h6>
                 </div>
                 <div class="card-body">
-                    <div class="d-flex mb-3 pb-3 border-bottom">
-                        <div class="flex-shrink-0">
-                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">JD</div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <div class="d-flex justify-content-between">
-                                <h6 class="mb-0">John Doe <span class="text-warning ms-2"><i class="fas fa-star"></i> 5</span></h6>
-                                <small class="text-muted">2 mins ago</small>
+                    <?php if (empty($recent_reviews)): ?>
+                        <p class="text-center text-muted py-3">No reviews yet.</p>
+                    <?php else: ?>
+                        <?php foreach ($recent_reviews as $rev): ?>
+                            <div class="d-flex mb-3 pb-3 border-bottom">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
+                                        <?= strtoupper(substr($rev['user_name'] ?? 'U', 0, 1)) ?>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="mb-0 fw-bold"><?= esc($rev['user_name']) ?> <span class="text-warning ms-2"><i class="fas fa-star"></i> <?= $rev['rating'] ?></span></h6>
+                                        <small class="text-muted"><?= date('d M', strtotime($rev['created_at'])) ?></small>
+                                    </div>
+                                    <p class="small mb-0 text-muted">"<?= esc($rev['comment']) ?>"</p>
+                                    <div class="extra-small text-primary mt-1">Product: <?= esc($rev['product_name']) ?></div>
+                                </div>
                             </div>
-                            <p class="small mb-0 text-muted">"Amazing product! The delivery was super fast and the quality is top-notch."</p>
-                        </div>
-                    </div>
-                    <div class="d-flex mb-0">
-                        <div class="flex-shrink-0">
-                            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">AS</div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <div class="d-flex justify-content-between">
-                                <h6 class="mb-0">Anita Sharma <span class="text-warning ms-2"><i class="fas fa-star"></i> 4</span></h6>
-                                <small class="text-muted">1 hour ago</small>
-                            </div>
-                            <p class="small mb-0 text-muted">"Good quality for the price. Would recommend it."</p>
-                        </div>
-                    </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -219,22 +226,22 @@
                 </div>
                 <div class="card-body p-0">
                     <div class="list-group list-group-flush">
-                        <div class="list-group-item d-flex align-items-center py-3">
-                            <img src="https://via.placeholder.com/40" class="rounded me-3">
-                            <div class="flex-grow-1">
-                                <div class="small font-weight-bold">Gaming Console Pro</div>
-                                <div class="text-xs text-muted">85 people wishlisted</div>
-                            </div>
-                            <button class="btn btn-xs btn-outline-primary py-0 px-1"><i class="fas fa-tag"></i> Offer</button>
-                        </div>
-                        <div class="list-group-item d-flex align-items-center py-3">
-                            <img src="https://via.placeholder.com/40" class="rounded me-3">
-                            <div class="flex-grow-1">
-                                <div class="small font-weight-bold">Canvas Shoes</div>
-                                <div class="text-xs text-muted">42 people wishlisted</div>
-                            </div>
-                            <button class="btn btn-xs btn-outline-primary py-0 px-1"><i class="fas fa-tag"></i> Offer</button>
-                        </div>
+                        <?php if (empty($most_wishlisted)): ?>
+                            <div class="list-group-item text-center py-3 text-muted small">No items wishlisted yet.</div>
+                        <?php else: ?>
+                            <?php foreach ($most_wishlisted as $wish): ?>
+                                <div class="list-group-item d-flex align-items-center py-3">
+                                    <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-heart text-danger"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="small font-weight-bold"><?= esc($wish['name']) ?></div>
+                                        <div class="text-xs text-muted"><?= $wish['wishlist_count'] ?> people wishlisted</div>
+                                    </div>
+                                    <span class="badge bg-primary-soft text-primary px-2">₹<?= number_format($wish['price'], 0) ?></span>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -245,33 +252,26 @@
                     <h6 class="m-0 font-weight-bold text-primary">Sales by Category</h6>
                 </div>
                 <div class="card-body">
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span>Electronics</span>
-                            <span>65%</span>
-                        </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-primary" style="width: 65%"></div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span>Fashion</span>
-                            <span>25%</span>
-                        </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-success" style="width: 25%"></div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span>Home & Kitchen</span>
-                            <span>10%</span>
-                        </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-info" style="width: 10%"></div>
-                        </div>
-                    </div>
+                    <?php if (empty($sales_by_category)): ?>
+                        <p class="text-center text-muted small py-3">No sales data yet.</p>
+                    <?php else: ?>
+                        <?php 
+                            $maxSales = $sales_by_category[0]['total_amount'] ?? 1;
+                            $colors = ['primary', 'success', 'info', 'warning', 'danger'];
+                        ?>
+                        <?php foreach ($sales_by_category as $index => $cat): ?>
+                            <?php $percent = round(($cat['total_amount'] / $maxSales) * 100); ?>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span><?= esc($cat['category_name']) ?></span>
+                                    <span>₹<?= number_format($cat['total_amount'], 0) ?></span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-<?= $colors[$index % 5] ?>" style="width: <?= $percent ?>%"></div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -285,10 +285,10 @@
     new Chart(ctx, {
         type: 'line',
         data: {
-            labels: ['17 Apr', '18 Apr', '19 Apr', '20 Apr', '21 Apr', '22 Apr', '23 Apr'],
+            labels: <?= json_encode($sales_trend['labels']) ?>,
             datasets: [{
                 label: 'Daily Revenue (₹)',
-                data: [42000, 38000, 55000, 48000, 62000, 75000, 68000],
+                data: <?= json_encode($sales_trend['data']) ?>,
                 borderColor: '#4e73df',
                 backgroundColor: 'rgba(78, 115, 223, 0.05)',
                 fill: true,

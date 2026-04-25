@@ -9,7 +9,25 @@ class Home extends BaseController
 {
     public function index(): string
     {
-        return view('welcome_message');
+        $productModel = new \App\Models\ProductModel();
+        $categoryModel = new \App\Models\CategoryModel();
+
+        // Featured Products (Join to get images)
+        $featuredProducts = $productModel->select('products.*, categories.name as category_name, product_images.image_path as primary_image')
+            ->join('categories', 'categories.id = products.category_id', 'left')
+            ->join('product_images', 'product_images.product_id = products.id AND product_images.is_primary = 1', 'left')
+            ->where('products.status', 'active')
+            ->orderBy('products.created_at', 'DESC')
+            ->limit(8)
+            ->find();
+
+        $data = [
+            'title' => 'E-COM | Premium Shopping Destination',
+            'featured_products' => $featuredProducts,
+            'categories' => $categoryModel->limit(6)->find()
+        ];
+
+        return view('home', $data);
     }
 
     public function register()
@@ -45,6 +63,11 @@ class Home extends BaseController
             $user = $userModel->where('email', $email)->first();
 
             if ($user && password_verify($password, $user['password'])) {
+                // Check if user is active
+                if (!$user['is_active']) {
+                    return redirect()->back()->with('error', 'Your account is inactive. Please contact support.');
+                }
+
                 $sessionData = [
                     'user_id'    => $user['id'],
                     'user_name'  => $user['name'],

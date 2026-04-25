@@ -26,6 +26,9 @@
                     <a href="<?= base_url('account/wishlist') ?>" class="nav-link mb-2 <?= (url_is('account/wishlist*')) ? 'active' : '' ?>">
                         <i class="fas fa-heart me-2"></i> Wishlist
                     </a>
+                    <a href="<?= base_url('account/wallet') ?>" class="nav-link mb-2 <?= (url_is('account/wallet*')) ? 'active' : '' ?>">
+                        <i class="fas fa-wallet me-2"></i> My Wallet
+                    </a>
                     <a href="<?= base_url('account/settings') ?>" class="nav-link mb-2 <?= (url_is('account/settings*')) ? 'active' : '' ?>">
                         <i class="fas fa-user-cog me-2"></i> Settings
                     </a>
